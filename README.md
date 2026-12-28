@@ -1,8 +1,8 @@
 # 67 Client
 
-**This is version 1 of 67 client.**
+**This is newsest paid version  of 67 client.**
 
-A client-side Fabric mod for Minecraft **1.21.11**.
+A cheat client Fabric mod for Minecraft **1.21.11**.
 
 ## Downloads
 
@@ -21,7 +21,3 @@ The source code of this client is **not published**. This repository only distri
 ## Community
 
 - Discord: <https://discord.gg/jKyUdxt6Ft>
-
-## Disclaimer
-
-This project is not affiliated with, endorsed by, or associated with Mojang Studios or Microsoft in any way. Use at your own risk.
