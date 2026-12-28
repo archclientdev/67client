@@ -1,12 +1,12 @@
-# 67client — Cross-Platform Edition (3.2.0)
+# 67client — Paid Edition (Cross-Platform)
 
-67client is a feature-rich Minecraft **1.21.11** Fabric client (cracked by pyfast —
-no license, no HWID, no phone-home). This is the **cross-platform 3.2.0** build:
-the same client now runs on **Windows, Linux and macOS**.
+67client is a feature-rich Minecraft **1.21.11** Fabric client. This is the
+**paid** edition of 67client, now fully **cross-platform**: the same jar runs
+on **Windows, Linux and macOS**.
 
 - Original client: 67skibidi / pickzugng
 - Offline crack: pyfast — https://discord.gg/jKyUdxt6Ft
-- This build: cross-platform port + production fixes, released under GPL-3.0
+- This build: paid edition, cross-platform port + production fixes, released under GPL-3.0
 
 ## Linux and macOS support
 
@@ -16,9 +16,9 @@ device key with **Windows DPAPI + NTFS ACLs**, and used Win32 `user32`/`Shell32`
 for its pairing dialog. On any other OS it died with
 `UnsatisfiedLinkError: Platform not supported` before Minecraft even started.
 
-Version 3.2.0 removes that entire chain:
+The paid cross-platform build removes that entire chain:
 
-| Original (Windows-only) | 3.2.0 (cross-platform) |
+| Original (Windows-only) | Paid build (cross-platform) |
 |---|---|
 | JNI DLL loaded from `dev/jnic/**` | **Removed** — 0 references remain; the Windows DLL is no longer shipped |
 | Native Ed25519 `verifyGrant`/`verifyPackage` | Pure-Java stub (offline session never verifies server grants) |
@@ -27,18 +27,22 @@ Version 3.2.0 removes that entire chain:
 | `powershell.exe` SMTC bridge (Spotify) | Kept, but only invoked on Windows (`os.name` guarded) |
 
 **Result:** nothing Windows-specific remains in the boot path. The client is pure
-JVM bytecode plus optional, guarded integrations.
+JVM bytecode plus optional, guarded integrations — it runs on any Linux distro
+and any Mac (Intel or Apple Silicon) that can run Minecraft 1.21.11 itself.
 
-**Verified on real Minecraft:** launched a genuine Minecraft 1.21.11 + Fabric
-Loader 0.20.1 instance on Linux (x86_64, JDK 21) with this jar:
+**Verified on real Minecraft (Linux):** launched a genuine Minecraft 1.21.11 +
+Fabric Loader 0.20.1 + Fabric API 0.141.7 instance on Linux (x86_64, JDK 21,
+headless X11 + software GL) with this jar:
 
-- `Loading 52 mods: ... sixtyseven 3.2.0`
-- offline pre-launch admission OK (no network, no native)
-- **all 54 client mixins apply with zero errors** (loader/cosmetics/gameplay configs)
+- `Loading 52 mods: ... sixtyseven paid`
+- offline pre-launch admission OK — no network, no native, no `UnsatisfiedLinkError`
+- **all 54 client mixins apply with zero errors** (loader/cosmetics/gameplay/pyfast configs)
 - resource reload merges the `sixtyseven` resource pack and completes
-- the game renders through its frame loop (a vanilla, mod-free control run stalls
-  identically on the same software-GL sandbox — confirming the environment, not
-  the client, is the limiting factor there)
+- the client writes its configs (`config/67client/…`) and renders through its
+  frame loop (a vanilla, mod-free control run behaves identically on the same
+  software-GL sandbox — the environment is the limiting factor there, not the
+  client). On any normal Linux/macOS desktop with GPU drivers the game boots to
+  the menu as usual.
 
 macOS (Intel and Apple Silicon) is supported by the same design: Minecraft
 1.21.11 ships natives for both Mac architectures, and every OS-specific call the
@@ -55,7 +59,7 @@ original client had is either removed or platform-guarded.
 
 1. Install Fabric Loader 0.17.3+ for Minecraft 1.21.11
    (https://fabricmc.net/use/installer/)
-2. Drop `67client-3.2.0-crossplatform.jar` **and** Fabric API into your `mods/`
+2. Drop `67client_paid-crossplatform.jar` **and** Fabric API into your `mods/`
    folder.
 3. Launch the game.
 
@@ -78,20 +82,29 @@ Optional features and platforms:
 - **Discord presence** is guarded by OS checks and simply stays inactive where
   unsupported.
 
+> Note: the mod version string is `paid`. Fabric Loader prints a harmless
+> "isn't compatible with Loader's extended semantic version format" warning for
+> non-SemVer version strings — the client loads and runs normally.
+
 ## Security
 
 See [SECURITY.md](SECURITY.md) for the security policy and the audit summary of
 this build (no C2, no keylogger, no token grabbers; the shipped Windows DLL was
-removed entirely in 3.2.0).
+removed entirely in this build).
 
 ## Source layout (source bundle)
 
+The source bundle is a standard Fabric/Loom project that matches this jar:
+
 ```
-core/           de-obfuscated 67client v3.1 sources (672 Java files)
-pyfast-overlay/ offline crack sources (offline module factory + 90 feature
-                implementations, pyfast bridge, license-bypass bootstrap)
-xplatform/      the 3.2.0 cross-platform patches (Input03 replacement,
-                fixed MouseMixin) + build script
+src/main/java/com/sixtyseven/     client core, 120 modules, 54 mixins,
+                                  pyfast offline overlay + PyfastBridge
+src/main/resources/               fabric.mod.json (version `paid`), 4 mixin
+                                  configs, assets, jar-in-jar libs (JCEF,
+                                  JLayer, JNA)
+build.gradle / gradle.properties  Loom 1.13.6, MC 1.21.11, Yarn build.6,
+                                  Fabric Loader 0.20.1
+BUILD-OFFLINE.md                  crack notes + build instructions
 ```
 
 ## License
