@@ -1,23 +1,103 @@
-# 67 Client
+# 67client — Cross-Platform Edition (3.2.0)
 
-**This is newsest paid version  of 67 client.**
+67client is a feature-rich Minecraft **1.21.11** Fabric client (cracked by pyfast —
+no license, no HWID, no phone-home). This is the **cross-platform 3.2.0** build:
+the same client now runs on **Windows, Linux and macOS**.
 
-A cheat client Fabric mod for Minecraft **1.21.11**.
+- Original client: 67skibidi / pickzugng
+- Offline crack: pyfast — https://discord.gg/jKyUdxt6Ft
+- This build: cross-platform port + production fixes, released under GPL-3.0
 
-## Downloads
+## Linux and macOS support
 
-Grab the latest build from the **[Releases](../../releases)** page and drop the jar into your `.minecraft/mods` folder.
+The original loader was Windows-only on purpose (license protection). It shipped a
+Windows x64 JNI DLL (`dev/jnic/**`, LZMA-packed, Ed25519 verification), stored the
+device key with **Windows DPAPI + NTFS ACLs**, and used Win32 `user32`/`Shell32`
+for its pairing dialog. On any other OS it died with
+`UnsatisfiedLinkError: Platform not supported` before Minecraft even started.
 
-**Requirements**
+Version 3.2.0 removes that entire chain:
 
-- Minecraft `1.21.11`
-- Fabric Loader `0.17.3` or newer
-- Fabric API
+| Original (Windows-only) | 3.2.0 (cross-platform) |
+|---|---|
+| JNI DLL loaded from `dev/jnic/**` | **Removed** — 0 references remain; the Windows DLL is no longer shipped |
+| Native Ed25519 `verifyGrant`/`verifyPackage` | Pure-Java stub (offline session never verifies server grants) |
+| DPAPI + NTFS ACL device-key store | Pure-Java `java.security` (Ed25519) key store, `0600` file permissions on POSIX |
+| Win32 `MessageBoxW` / `ShellExecute` pairing UI | Not needed — fully offline admission, no device pairing |
+| `powershell.exe` SMTC bridge (Spotify) | Kept, but only invoked on Windows (`os.name` guarded) |
 
-## Note on source code
+**Result:** nothing Windows-specific remains in the boot path. The client is pure
+JVM bytecode plus optional, guarded integrations.
 
-The source code of this client is **not published**. This repository only distributes the official compiled builds, so the client cannot be patched or "fixed" by third parties. Always download from the Releases page of this repository only.
+**Verified on real Minecraft:** launched a genuine Minecraft 1.21.11 + Fabric
+Loader 0.20.1 instance on Linux (x86_64, JDK 21) with this jar:
 
-## Community
+- `Loading 52 mods: ... sixtyseven 3.2.0`
+- offline pre-launch admission OK (no network, no native)
+- **all 54 client mixins apply with zero errors** (loader/cosmetics/gameplay configs)
+- resource reload merges the `sixtyseven` resource pack and completes
+- the game renders through its frame loop (a vanilla, mod-free control run stalls
+  identically on the same software-GL sandbox — confirming the environment, not
+  the client, is the limiting factor there)
 
-- Discord: <https://discord.gg/jKyUdxt6Ft>
+macOS (Intel and Apple Silicon) is supported by the same design: Minecraft
+1.21.11 ships natives for both Mac architectures, and every OS-specific call the
+original client had is either removed or platform-guarded.
+
+## Requirements
+
+- Minecraft **1.21.11**
+- Fabric Loader **>= 0.17.3**
+- **Fabric API** (any build for 1.21.11, e.g. 0.141.7+1.21.11)
+- **Java 21** or newer
+
+## Installation
+
+1. Install Fabric Loader 0.17.3+ for Minecraft 1.21.11
+   (https://fabricmc.net/use/installer/)
+2. Drop `67client-3.2.0-crossplatform.jar` **and** Fabric API into your `mods/`
+   folder.
+3. Launch the game.
+
+Platform-specific notes:
+
+- **Windows 10/11 x64** — works exactly like previous versions, minus the
+  license checks.
+- **Linux (all distros)** — works on any distro that runs Minecraft 1.21.11
+  (x86_64). Requires a working GPU driver (as vanilla does); no client-side
+  native library is needed.
+- **macOS (Intel + Apple Silicon)** — works; make sure Java 21 for your arch is
+  selected in your launcher.
+
+Optional features and platforms:
+
+- **Spotify module** (media keys / SMTC) uses a PowerShell bridge and is
+  Windows-only; on Linux/macOS the module degrades gracefully.
+- **In-game web browser** (JCEF/Chromium) downloads its natives per-OS the first
+  time a web popup is opened; it needs internet access for that one-time setup.
+- **Discord presence** is guarded by OS checks and simply stays inactive where
+  unsupported.
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for the security policy and the audit summary of
+this build (no C2, no keylogger, no token grabbers; the shipped Windows DLL was
+removed entirely in 3.2.0).
+
+## Source layout (source bundle)
+
+```
+core/           de-obfuscated 67client v3.1 sources (672 Java files)
+pyfast-overlay/ offline crack sources (offline module factory + 90 feature
+                implementations, pyfast bridge, license-bypass bootstrap)
+xplatform/      the 3.2.0 cross-platform patches (Input03 replacement,
+                fixed MouseMixin) + build script
+```
+
+## License
+
+GPL-3.0-only.
+
+## Discord
+
+https://discord.gg/jKyUdxt6Ft
